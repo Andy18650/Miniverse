@@ -9,4 +9,6 @@ int closeDisplay();
 
 int isCloseRequested();
 
+float getRatio();
+
 #endif
