@@ -70,8 +70,8 @@ int initDisplay(){
 		printf("Failed to initialize GLFW");
 		return -1;
 	}
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 2);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
 	// glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 	glfwWindowHint(GLFW_RESIZABLE, GL_TRUE);
 
@@ -102,14 +102,13 @@ int initDisplay(){
 
 	glfwSetKeyCallback(mainWindow, myKeyCallback);
 
-    gladLoadGL();
     glfwSwapInterval(1);
 
-	// if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
-	// {
-	// 	printf("Failed to initialize GLAD\n");
-	// 	return -1;
-	// }
+	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
+	{
+		printf("Failed to initialize GLAD\n");
+		return -1;
+	}
 
 	glfwSetWindowPos(mainWindow,windowWidth/2,windowHeight/2);
 	framecount = 0;
