@@ -6,6 +6,51 @@
 
 static GLFWwindow* mainWindow;
 static int framecount;
+static int windowWidth,windowHeight;
+
+void myWindowPosCallback(GLFWwindow* window, int xpos, int ypos){
+	printf("Window moved! New position: %d,%d\n",xpos,ypos);
+}
+
+void myWindowSizeCallback(GLFWwindow* window, int width, int height){
+	windowWidth = width;
+	windowHeight = height;
+
+	glViewport(0,0,width,height);
+	printf("Window resized! New size: %dx%d\n",width,height);
+}
+
+void myWindowCloseCallback(GLFWwindow* window){
+	printf("Windows closed!\n");
+}
+
+void myWindowRefreshCallback(GLFWwindow* window){
+	printf("Window refreshed!\n");
+}
+
+void myWindowFocusCallback(GLFWwindow* window, int focused){
+	if(focused) printf("Window is focused!\n");
+	else printf("Window loses focus!\n");
+}
+
+void myWindowIconifyCallback(GLFWwindow* window, int iconified){
+	if(iconified) printf("Window is iconified!\n");
+	else printf("Window is de-inconified!?\n");
+}
+
+void myWindowMaximizeCallback(GLFWwindow* window, int maximized){
+	if(maximized) printf("Window is maximized!\n");
+	else printf("Window is de-maximized!\n");
+}
+
+void myFramebufferSizeCallback(GLFWwindow* window, int width, int height){
+	printf("Framebuffer resized! New size: %dx%d\n",width,height);
+}
+
+void myWindowContentScaleCallback(GLFWwindow* window, float xscale, float yscale){
+	printf("Window scale changed! New scale: %f,%f\n",xscale,yscale);
+}
+
 
 int initDisplay(){
     glfwInit();
@@ -16,8 +61,8 @@ int initDisplay(){
 
     const GLFWvidmode * mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
 	
-	int windowWidth = mode->width/2;
-	int windowHeight = mode->height/2;
+	windowWidth = mode->width/2;
+	windowHeight = mode->height/2;
 	
 	mainWindow =glfwCreateWindow(windowWidth,windowHeight,"TerraSynth A0.0.1",0,0);
 	if (mainWindow == NULL)
@@ -26,8 +71,18 @@ int initDisplay(){
 		glfwTerminate();
 		return -1;
 	}
-	
+
 	glfwMakeContextCurrent(mainWindow);
+
+	glfwSetWindowPosCallback(mainWindow,myWindowPosCallback);
+	glfwSetWindowSizeCallback(mainWindow,myWindowSizeCallback);
+	glfwSetWindowCloseCallback(mainWindow,myWindowCloseCallback);
+	glfwSetWindowRefreshCallback(mainWindow,myWindowRefreshCallback);
+	glfwSetWindowFocusCallback(mainWindow,myWindowFocusCallback);
+	glfwSetWindowIconifyCallback(mainWindow,myWindowIconifyCallback);
+	glfwSetWindowMaximizeCallback(mainWindow,myWindowMaximizeCallback);
+	glfwSetFramebufferSizeCallback(mainWindow,myFramebufferSizeCallback);
+	glfwSetWindowContentScaleCallback(mainWindow,myWindowContentScaleCallback);
 
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
 	{
