@@ -11,4 +11,6 @@ int isCloseRequested();
 
 float getRatio();
 
+void closeWindow();
+
 #endif

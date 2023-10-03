@@ -20,9 +20,9 @@ static const struct
 static const char* vertex_shader_text =
 "#version 330\n"
 "uniform mat4 MVP;\n"
-"attribute vec3 vCol;\n"
-"attribute vec2 vPos;\n"
-"varying vec3 color;\n"
+"in vec3 vCol;\n"
+"in vec2 vPos;\n"
+"out vec3 color;\n"
 "void main()\n"
 "{\n"
 "    gl_Position = MVP * vec4(vPos, 0.0, 1.0);\n"
@@ -31,10 +31,11 @@ static const char* vertex_shader_text =
  
 static const char* fragment_shader_text =
 "#version 330\n"
-"varying vec3 color;\n"
+"in vec3 color;\n"
+"out vec4 outColor;\n"
 "void main()\n"
 "{\n"
-"    gl_FragColor = vec4(color, 1.0);\n"
+"    outColor = vec4(color, 1.0);\n"
 "}\n";
 
 int main(){
@@ -48,41 +49,98 @@ int main(){
 		printf("display initialization failed!\n");
 		return -1;
 	}
-	
+
+
+    //create vertex buffer
 	glGenBuffers(1, &vertex_buffer);
     glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer);
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    printf("vbo: %d\n",vertex_buffer);
  
+    GLint status;
+    
+    //create shaders
     vertex_shader = glCreateShader(GL_VERTEX_SHADER);
 	printf("vertex shader: %d\n",vertex_shader);
     glShaderSource(vertex_shader, 1, &vertex_shader_text, NULL);
     glCompileShader(vertex_shader);
+
+    glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &status);
+
+    char logbuffer[512];
+    glGetShaderInfoLog(vertex_shader, 512, NULL, logbuffer);
+    printf("vertex shader state: %d, log: %s\n", status, logbuffer);
+
  
     fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
 	printf("fragment shader: %d\n",fragment_shader);
     glShaderSource(fragment_shader, 1, &fragment_shader_text, NULL);
     glCompileShader(fragment_shader);
+
+    glGetShaderiv(fragment_shader, GL_COMPILE_STATUS, &status);
+
+    glGetShaderInfoLog(fragment_shader, 512, NULL, logbuffer);
+    printf("fragment shader state: %d, log: %s\n", status, logbuffer);
  
     program = glCreateProgram();
-	printf("prigram:%d\n",program);
+	printf("program:%d\n",program);
     glAttachShader(program, vertex_shader);
     glAttachShader(program, fragment_shader);
+
+    glBindFragDataLocation(program, 0, "outColor");
+    
     glLinkProgram(program);
- 
+
+    
+
+
+    //get attribute positions
     mvp_location = glGetUniformLocation(program, "MVP");
 	printf("mvp_location: %d\n",mvp_location);
     vpos_location = glGetAttribLocation(program, "vPos");
 	printf("vpos_location:%d\n",vpos_location);
     vcol_location = glGetAttribLocation(program, "vCol");
 	printf("vcol_location:%d\n",vcol_location);
- 
+    
     glEnableVertexAttribArray(vpos_location);
-    glad_glVertexAttribPointer(vpos_location, 2, GL_FLOAT, GL_FALSE,
+
+    glVertexAttribPointer(vpos_location, 2, GL_FLOAT, GL_FALSE,
                           sizeof(vertices[0]), (void*) 0);
+
+    GLuint id;
+    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &id);
+    printf("%d,%d,%d\n",vpos_location,id,vertex_buffer);
+    GLenum err = glGetError();
+
+
     glEnableVertexAttribArray(vcol_location);
     glVertexAttribPointer(vcol_location, 3, GL_FLOAT, GL_FALSE,
                           sizeof(vertices[0]), (void*) (sizeof(float) * 2));
-	
+    err = glGetError();
+
+    switch (err)
+    {
+    case GL_NO_ERROR:
+        printf("No error!\n");
+        break;
+    case GL_INVALID_ENUM:
+        printf("invalude enum!\n");
+        break;
+    case GL_INVALID_VALUE:
+        printf("invalid value!\n");
+        break;
+    case GL_INVALID_OPERATION:
+        printf("invalid operation!\n");
+        closeWindow();
+        break;
+    case GL_INVALID_FRAMEBUFFER_OPERATION:
+        printf("invalid framebuffer operation!\n");
+        break;
+    default:
+        printf("Unknown GL error!\n");
+        break;
+    }
+
 	while (!isCloseRequested())
 	{
 		glClearColor(0,0,0,1);

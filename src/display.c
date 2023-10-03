@@ -4,6 +4,8 @@
 
 #include "display.h"
 
+#include <time.h>
+
 static GLFWwindow* mainWindow;
 static int framecount;
 static int windowWidth,windowHeight;
@@ -71,7 +73,7 @@ int initDisplay(){
 		return -1;
 	}
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 	// glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 	glfwWindowHint(GLFW_RESIZABLE, GL_TRUE);
 
@@ -102,7 +104,7 @@ int initDisplay(){
 
 	glfwSetKeyCallback(mainWindow, myKeyCallback);
 
-    glfwSwapInterval(1);
+    glfwSwapInterval(2);
 
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
 	{
@@ -116,9 +118,15 @@ int initDisplay(){
 }
 
 int updateDisplay(){
+	static time_t currentTime=0;
 	framecount+=1;
 	glfwPollEvents();
 	glfwSwapBuffers(mainWindow);
+	if(currentTime!=time(NULL)){
+		currentTime = time(NULL);
+		printf("%d\n",framecount);
+		framecount = 0;
+	}
 	return 0;
 }
 
@@ -135,4 +143,8 @@ float getRatio(){
     int width, height;
 	glfwGetFramebufferSize(mainWindow, &width, &height);
     return width / (float) height;
+}
+
+void closeWindow(){
+	glfwSetWindowShouldClose(mainWindow,1);
 }
