@@ -1,26 +1,29 @@
+SHELL=powershell.exe
+.SHELLFLAGS = -Command
+
 IDIR =./include
 CC=gcc
-CFLAGS=-I$(IDIR)
+CFLAGS=-I$(IDIR) -L$(LDIR)
 
-ODIR=./obj
+ODIR=obj
 LDIR =./lib
+SDIR =./src
 
 LIBS=-lglfw3dll
 
 _DEPS = display.h linmath.h glad/glad.h GLFW/glfw3.h
 DEPS = $(patsubst %,$(IDIR)/%,$(_DEPS))
 
-_OBJ = glad.o display.o main.o
+_OBJ = main.o glad.o display.o
 OBJ = $(patsubst %,$(ODIR)/%,$(_OBJ))
-
-
-$(ODIR)/%.o: %.c $(DEPS)
-	$(CC) -c -o $@ $< $(CFLAGS)
 
 main: $(OBJ)
 	$(CC) -o $@ $^ $(CFLAGS) $(LIBS)
 
+obj/%.o: $(SDIR)/%.c $(DEPS)
+	$(CC) -c -o $@ $< $(CFLAGS)
+
 .PHONY: clean
 
 clean:
-	rm -f $(ODIR)/*.o #*~ core $(INCDIR)/*~
+	rm $(ODIR)/*.o
