@@ -6,6 +6,8 @@
 
 #include "linmath.h"
 
+#include "testground.h"
+
 static const struct
 {
     float x, y;
@@ -39,6 +41,8 @@ static const char* fragment_shader_text =
 "}\n";
 
 int main(){
+
+    test();
 
     GLuint vertex_buffer, vertex_shader, fragment_shader, program;
     GLint mvp_location, vpos_location, vcol_location;
