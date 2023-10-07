@@ -2,7 +2,7 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
-#include "display.h"
+#include "miniverse/display.h"
 
 #include <time.h>
 

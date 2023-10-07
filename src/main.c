@@ -2,7 +2,7 @@
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-#include "display.h"
+#include "miniverse/display.h"
 
 #include "linmath.h"
 
@@ -39,6 +39,8 @@ static const char* fragment_shader_text =
 "}\n";
 
 int main(){
+
+    printf("test!\n");
 
     GLuint vertex_buffer, vertex_shader, fragment_shader, program;
     GLint mvp_location, vpos_location, vcol_location;

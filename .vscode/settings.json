@@ -1,6 +1,7 @@
 {
     "files.associations": {
         "glad.h": "c",
-        "cstdlib": "c"
+        "cstdlib": "c",
+        "display.h": "c"
     }
 }
