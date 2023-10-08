@@ -2,6 +2,8 @@
     "files.associations": {
         "glad.h": "c",
         "cstdlib": "c",
-        "display.h": "c"
+        "display.h": "c",
+        "compare": "cpp",
+        "cstdint": "cpp"
     }
 }

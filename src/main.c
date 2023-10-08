@@ -1,10 +1,12 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-#include "miniverse/display.h"
-
 #include "linmath.h"
+
+#include "miniverse/display.h"
+#include "miniverse/world.h"
 
 static const struct
 {
@@ -39,8 +41,15 @@ static const char* fragment_shader_text =
 "}\n";
 
 int main(){
-
-    printf("test!\n");
+    srand(0);
+    for (int i = 0;i < 100;i++){
+        uint16_t x,y,z;
+        x=rand();
+        y=rand();
+        z=rand();
+        printf("\nx:%x,y:%x,z:%x\n",x,y,z);
+        getblock(x,y,z);
+    }
 
     GLuint vertex_buffer, vertex_shader, fragment_shader, program;
     GLint mvp_location, vpos_location, vcol_location;
