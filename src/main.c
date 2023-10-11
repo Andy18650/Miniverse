@@ -46,7 +46,7 @@ int main(){
     GLint mvp_location, vpos_location, vcol_location;
 	
 	printf("Starting Miniverse...\n");
-    if (!initWorld(65536)){
+    if (!initWorld()){
         printf("world initialization failed!\n");
 		return -1;
     }
@@ -56,6 +56,13 @@ int main(){
 		return -1;
 	}
 
+    srand(0);
+    for (int i = 0; i < 100; i++){
+        uint16_t x = rand()+0x1000;
+        uint16_t y = rand();
+        uint16_t z = rand();
+        getBlock(x,y,z);
+    }
 
     //create vertex buffer
 	glGenBuffers(1, &vertex_buffer);

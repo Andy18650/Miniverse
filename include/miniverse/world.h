@@ -13,21 +13,14 @@ typedef struct
     uint16_t *blockData;
 }chunk;
 
-typedef struct region
-{
-    int8_t status;
-    chunk[] *chunkList;
-};
-
-
 typedef struct
 {
-    chunk chunkData;
-    uint32_t chunkAddress;
-    uint32_t nextChunk;
-}chunkNode;
+    int8_t status;//0=uninisialized;1=initialized (more to be added)
+    chunk *chunkList;
+}region;
 
+int initWorld();
 
-int initWorld(uint32_t chunkListSize);
+uint16_t getBlockFromChunk(chunk currentChunk);
 
-uint16_t getblock(int16_t x, int16_t y, int16_t z);
+uint16_t getBlock(int16_t x, int16_t y, int16_t z,uint8_t subX, uint8_t subY,uint8_t subZ);
