@@ -41,20 +41,15 @@ static const char* fragment_shader_text =
 "}\n";
 
 int main(){
-    srand(0);
-    for (int i = 0;i < 100;i++){
-        uint16_t x,y,z;
-        x=rand();
-        y=rand();
-        z=rand();
-        printf("\nx:%x,y:%x,z:%x\n",x,y,z);
-        getblock(x,y,z);
-    }
 
     GLuint vertex_buffer, vertex_shader, fragment_shader, program;
     GLint mvp_location, vpos_location, vcol_location;
 	
-	printf("Hello, world!\n");
+	printf("Starting Miniverse...\n");
+    if (!initWorld(65536)){
+        printf("world initialization failed!\n");
+		return -1;
+    }
 
 	if(initDisplay()==-1){
 		printf("display initialization failed!\n");

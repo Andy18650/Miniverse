@@ -13,15 +13,21 @@ typedef struct
     uint16_t *blockData;
 }chunk;
 
+typedef struct region
+{
+    int8_t status;
+    chunk[] *chunkList;
+};
+
 
 typedef struct
 {
-    int8_t worldX,worldY,worldZ;
-    chunk *chunks[64];
-}region;
+    chunk chunkData;
+    uint32_t chunkAddress;
+    uint32_t nextChunk;
+}chunkNode;
+
+
+int initWorld(uint32_t chunkListSize);
 
 uint16_t getblock(int16_t x, int16_t y, int16_t z);
-
-void printRegion(region tempRegion);
-
-int isRegionInitialized(int8_t x,int8_t y,int8_t z);

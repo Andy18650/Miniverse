@@ -4,6 +4,11 @@
         "cstdlib": "c",
         "display.h": "c",
         "compare": "cpp",
-        "cstdint": "cpp"
+        "cstdint": "cpp",
+        "world.h": "c",
+        "stdio.h": "c",
+        "stdint.h": "c",
+        "blocks.h": "c",
+        "stdlib.h": "c"
     }
 }

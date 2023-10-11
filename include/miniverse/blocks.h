@@ -1,0 +1,1 @@
+#define BLOCK_NULL      0

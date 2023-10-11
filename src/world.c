@@ -1,19 +1,30 @@
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "miniverse/world.h"
+#include "miniverse/blocks.h"
 
-region worldRegions[256*256*256];
+chunkNode* chunkList;
 
-uint16_t getblock(int16_t x, int16_t y, int16_t z){
-    printf("region address: %x\n", (((uint16_t)x)&0xff00)>>8|(((uint32_t)y)&0xff00)<<8|z&0xff00);
-    region tempregion = worldRegions[(uint32_t)x >>8+(uint32_t)y >>8+(uint32_t)z >>8];
-    printf("block address: %x,%x,%x\n", (uint16_t)x &0xff,(uint16_t)y & 0xff,(uint16_t)z &0xff);
-    printf("%d\n",sizeof(region));
-    printRegion(tempregion);
+int initWorld(uint32_t chunkListSize){
+    chunkList = malloc(chunkListSize * sizeof(chunkNode));
+    if (chunkList == NULL){
+        return 0;
+    }
+    for (int i = 0; i < chunkListSize ; i++){
+        chunkList[i].chunkData.status = 0;
+        chunkList[i].chunkData.fillBlock = BLOCK_NULL;
+        chunkList[i].chunkData.blockData = NULL;
+        chunkList[i].chunkAddress = -1;
+        chunkList[i].nextChunk = i+1;
+    }
+    chunkList[chunkListSize-1].nextChunk = -1;
+
+    return 1;
 }
 
-void printRegion(region tempRegion){
-    printf("X:%x,Y:%x,Z:%x\n",tempRegion.worldX,tempRegion.worldY,tempRegion.worldZ);
-    printf("block Data pointer: %d\n",tempRegion.chunks);
+uint16_t getblock(int16_t x, int16_t y, int16_t z){
+    chunkNode currentNode;
+    printf("chunk data size:%d, chunk Node size: %d",sizeof(chunk),sizeof(chunkNode));
 }
