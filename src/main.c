@@ -61,7 +61,7 @@ int main(){
         uint16_t x = rand()+0x1000;
         uint16_t y = rand();
         uint16_t z = rand();
-        getBlock(x,y,z);
+        getBlock(x,y,z,0,0,0);
     }
 
     //create vertex buffer
