@@ -13,4 +13,5 @@ float getRatio();
 
 void closeWindow();
 
+double getTime();
 #endif

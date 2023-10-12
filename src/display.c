@@ -148,3 +148,7 @@ float getRatio(){
 void closeWindow(){
 	glfwSetWindowShouldClose(mainWindow,1);
 }
+
+double getTime(){
+	return glfwGetTime();
+}

@@ -9,6 +9,7 @@
         "stdio.h": "c",
         "stdint.h": "c",
         "blocks.h": "c",
-        "stdlib.h": "c"
+        "stdlib.h": "c",
+        "renderer.h": "c"
     }
 }
