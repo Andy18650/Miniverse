@@ -19,6 +19,8 @@ int main(){
 		return -1;
 	}
 
+    printf("\npointer size: %d\npointer value: 0x%x\npointer-to-pointer value: 0x%x\n",sizeof(vertex_shader_text),vertex_shader_text,&vertex_shader_text);
+
     // srand(0);
     // for (int i = 0; i < 100; i++){
     //     uint16_t x = rand()+0x1000;

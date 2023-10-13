@@ -1,6 +1,7 @@
 
 #include <glad/glad.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include "linmath.h"
 
 #include "miniverse/display.h"
@@ -31,7 +32,10 @@ void initShaders(){
     //create vertex shader
     vertex_shader = glCreateShader(GL_VERTEX_SHADER);
 	printf("vertex shader: %d\n",vertex_shader);
-    glShaderSource(vertex_shader, 1, &vertex_shader_text, NULL);
+    int n = 1;
+    const char** const arr= malloc(sizeof(char*)*n);
+    arr[0] = vertex_shader_text;
+    glShaderSource(vertex_shader, 1, arr, NULL);
     glCompileShader(vertex_shader);
 
 
