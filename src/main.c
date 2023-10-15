@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <glad/glad.h>
 
 #include "miniverse/display.h"
 #include "miniverse/world.h"
@@ -18,9 +19,6 @@ int main(){
 		printf("display initialization failed!\n");
 		return -1;
 	}
-
-    printf("\npointer size: %d\npointer value: 0x%x\npointer-to-pointer value: 0x%x\n",sizeof(vertex_shader_text),vertex_shader_text,&vertex_shader_text);
-
     // srand(0);
     // for (int i = 0; i < 100; i++){
     //     uint16_t x = rand()+0x1000;
@@ -28,6 +26,8 @@ int main(){
     //     uint16_t z = rand();
     //     getBlock(x,y,z,0,0,0);
     // }
+
+    // initShader(GL_VERTEX_SHADER,"notashader.txt");
 
     initBuffers();
     initShaders();

@@ -23,54 +23,66 @@ void initBuffers(){
 	glGenBuffers(1, &vertex_buffer);
     glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer);
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-    printf("vbo: %d\n",vertex_buffer);
+    // printf("vbo: %d\n",vertex_buffer);
+}
+
+GLuint initShader(GLenum shaderType, char* shaderFileName){
+    GLuint shader = glCreateShader(shaderType);
+    FILE* shaderFile = fopen(shaderFileName,"rb");
+    if (shaderFile == NULL){
+        printf("Cannot open shader File: %s\n",shaderFileName);
+        fclose(shaderFile);
+        return 0;
+    }
+    int shaderBufferSize = 10000;
+    char * shaderText = malloc(shaderBufferSize);
+    // printf("shader file size: %d\n",shaderFileSize);
+    int shaderFileSize = fread(shaderText, 1, shaderBufferSize, shaderFile);
+    if (shaderFileSize==0){
+        printf("Failed to read shader text!");
+        fclose(shaderFile);
+        free(shaderText);
+        return 0;
+    }
+    shaderText[shaderFileSize]=0;       //add a null character to make compilation successful
+    // printf("shader text is: %s\n",shaderFileName);
+    // printf("shader text is: \n%s\n======================\n",shaderText);
+    if (!feof(shaderFile)){
+        printf("Shader source size larger than max allowed size (%d bytes)! Aborting\n",shaderBufferSize);
+        fclose(shaderFile);
+        free(shaderText);
+        return 0;
+    }
+    fclose(shaderFile);
+    // printf("shader number is: %d\n",shader);
+    GLint status;
+    char logbuffer[512];
+    glShaderSource(shader, 1, &shaderText,NULL);
+    glCompileShader(vertex_shader);
+
+    //get shader compile status
+    glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &status);
+    glGetShaderInfoLog(vertex_shader, 512, NULL, logbuffer);
+    // printf("shader state: %d, log: %s\n", status, logbuffer);
+    free(shaderText);
+    return shader;
 }
 
 void initShaders(){
     GLint status;
     char logbuffer[512];
     //create vertex shader
-    vertex_shader = glCreateShader(GL_VERTEX_SHADER);
-	printf("vertex shader: %d\n",vertex_shader);
-    int n = 1;
-    const char** const arr= malloc(sizeof(char*)*n);
-    arr[0] = vertex_shader_text;
-    glShaderSource(vertex_shader, 1, arr, NULL);
-    glCompileShader(vertex_shader);
-
-
-    //get vertex shader compile status
-    glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &status);
-    glGetShaderInfoLog(vertex_shader, 512, NULL, logbuffer);
-    printf("vertex shader state: %d, log: %s\n", status, logbuffer);
+    vertex_shader = initShader(GL_VERTEX_SHADER,"test.vert");
 
     //create geometry shader
-    geometry_shader = glCreateShader(GL_GEOMETRY_SHADER);
-    printf("geometry shader: %d\n",geometry_shader);
-    glShaderSource(geometry_shader,1,&geometry_shader_text,NULL);
-    glCompileShader(geometry_shader);
-
-    //get geometry shader compile status
-    glGetShaderiv(geometry_shader, GL_COMPILE_STATUS, &status);
-    glGetShaderInfoLog(geometry_shader, 512, NULL, logbuffer);
-    printf("geometry shader state: %d, log: %s\n", status, logbuffer);
+    geometry_shader = initShader(GL_GEOMETRY_SHADER,"test.geom");
 
     //create fragment shader
-    fragment_shader = glCreateShader(GL_FRAGMENT_SHADER);
-	printf("fragment shader: %d\n",fragment_shader);
-    glShaderSource(fragment_shader, 1, &fragment_shader_text, NULL);
-    glCompileShader(fragment_shader);
-
-    //get fragment shader compile status
-    glGetShaderiv(fragment_shader, GL_COMPILE_STATUS, &status);
-    glGetShaderInfoLog(fragment_shader, 512, NULL, logbuffer);
-    printf("fragment shader state: %d, log: %s\n", status, logbuffer);
- 
-
+    fragment_shader = initShader(GL_FRAGMENT_SHADER,"test.frag");
 
     //create shader program
     program = glCreateProgram();
-	printf("program: %d\n",program);
+	// printf("program: %d\n",program);
     glAttachShader(program, vertex_shader);
     glAttachShader(program, geometry_shader);
     glAttachShader(program, fragment_shader);
@@ -81,6 +93,7 @@ void initShaders(){
 }
 
 void printAttributeError(GLenum err){
+    return;
     switch (err)
     {
     case GL_NO_ERROR:
@@ -110,13 +123,13 @@ void initAttributes(){
     printAttributeError(glGetError());
     mvp_location = glGetUniformLocation(program, "MVP");
     printAttributeError(glGetError());
-	printf("mvp_location: %d\n",mvp_location);
+	// printf("mvp_location: %d\n",mvp_location);
     vpos_location = glGetAttribLocation(program, "vPos");
     printAttributeError(glGetError());
-	printf("vpos_location:%d\n",vpos_location);
+	// printf("vpos_location:%d\n",vpos_location);
     vcol_location = glGetAttribLocation(program, "vCol");
     printAttributeError(glGetError());
-	printf("vcol_location:%d\n",vcol_location);
+	// printf("vcol_location:%d\n",vcol_location);
     glEnableVertexAttribArray(vpos_location);
     printAttributeError(glGetError());
     glVertexAttribPointer(vpos_location, 2, GL_FLOAT, GL_FALSE,

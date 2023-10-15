@@ -124,7 +124,7 @@ int updateDisplay(){
 	glfwSwapBuffers(mainWindow);
 	if(currentTime!=time(NULL)){
 		currentTime = time(NULL);
-		printf("%d\n",framecount);
+		printf("FPS: %d\n",framecount);
 		framecount = 0;
 	}
 	return 0;

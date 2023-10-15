@@ -48,6 +48,8 @@ static const char* fragment_shader_text =
 "    outColor = vec4(fColor, 1.0);\n"
 "}\n";
 
+GLuint initShader(GLenum shaderType, char* shaderFileName);
+
 void initBuffers();
 
 void initShaders();
