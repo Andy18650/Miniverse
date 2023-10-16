@@ -17,14 +17,19 @@ static const vertex vertices[3] =
 };
 
 
-GLuint vertex_buffer, vertex_shader, geometry_shader, fragment_shader, program;
+GLuint vertex_buffer, vao, vertex_shader, geometry_shader, fragment_shader, program;
 GLint mvp_location, vpos_location, vcol_location;
 
 void initBuffers(){
+    glEnable(GL_DEPTH_TEST);
+    glGenVertexArrays(1, &vao);
+    glBindVertexArray(vao);
     //create vertex buffer
 	glGenBuffers(1, &vertex_buffer);
     glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer);
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 5, GL_FLOAT, GL_FALSE, 5 * sizeof(float),0);
     // printf("vbo: %d\n",vertex_buffer);
 }
 
@@ -161,7 +166,7 @@ void initAttributes(){
 
 void prepare(){
     glClearColor(0,0,0,1);
-    glClear(GL_COLOR_BUFFER_BIT);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
 void render(){
