@@ -7,6 +7,8 @@
 #include "miniverse/display.h"
 #include "miniverse/renderer.h"
 
+static const char* shaderDir = "shaders/";
+
 static const vertex vertices[3] =
 {
     { -0.6f, -0.4f, 1.f, 0.f, 0.f },
@@ -26,8 +28,15 @@ void initBuffers(){
     // printf("vbo: %d\n",vertex_buffer);
 }
 
-GLuint initShader(GLenum shaderType, char* shaderFileName){
+GLuint initShader(GLenum shaderType, char* shaderName){
     GLuint shader = glCreateShader(shaderType);
+
+    char shaderFileName[strlen(shaderName)+strlen(shaderDir)+1];
+    strcpy(shaderFileName,shaderDir);
+    strcat(shaderFileName,shaderName);
+    shaderFileName[strlen(shaderName)+strlen(shaderDir)]=0;
+    // printf("%d\n%d\n%d\n,%s\n",strlen(shaderName),strlen(shaderDir),strlen(shaderName)+strlen(shaderDir)+1,shaderFileName);
+
     FILE* shaderFile = fopen(shaderFileName,"rb");
     if (shaderFile == NULL){
         printf("Cannot open shader File: %s\n",shaderFileName);
@@ -35,13 +44,16 @@ GLuint initShader(GLenum shaderType, char* shaderFileName){
         return 0;
     }
     int shaderBufferSize = 10000;
-    char * shaderText = malloc(shaderBufferSize);
+    // char *shaderText = malloc(shaderBufferSize);
+    char shaderTextBuffer[shaderBufferSize];
+    char *shaderText = &shaderTextBuffer[0];
     // printf("shader file size: %d\n",shaderFileSize);
+    // printf("%d\n%s\n",sizeof(shaderText),shaderText);
     int shaderFileSize = fread(shaderText, 1, shaderBufferSize, shaderFile);
     if (shaderFileSize==0){
-        printf("Failed to read shader text!");
+        printf("Failed to read shader code!\n");
         fclose(shaderFile);
-        free(shaderText);
+        // free(shaderText);
         return 0;
     }
     shaderText[shaderFileSize]=0;       //add a null character to make compilation successful
@@ -50,25 +62,25 @@ GLuint initShader(GLenum shaderType, char* shaderFileName){
     if (!feof(shaderFile)){
         printf("Shader source size larger than max allowed size (%d bytes)! Aborting\n",shaderBufferSize);
         fclose(shaderFile);
-        free(shaderText);
+        // free(shaderText);
         return 0;
     }
     fclose(shaderFile);
     // printf("shader number is: %d\n",shader);
     GLint status;
     char logbuffer[512];
-    glShaderSource(shader, 1, &shaderText,NULL);
+    glShaderSource(shader, 1, (const char * const*)&shaderText,NULL);
     glCompileShader(vertex_shader);
 
     //get shader compile status
     glGetShaderiv(vertex_shader, GL_COMPILE_STATUS, &status);
     glGetShaderInfoLog(vertex_shader, 512, NULL, logbuffer);
     // printf("shader state: %d, log: %s\n", status, logbuffer);
-    free(shaderText);
+    // free(shaderText);
     return shader;
 }
 
-void initShaders(){
+void initShaderProgram(){
     GLint status;
     char logbuffer[512];
     //create vertex shader

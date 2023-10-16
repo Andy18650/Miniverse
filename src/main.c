@@ -27,10 +27,8 @@ int main(){
     //     getBlock(x,y,z,0,0,0);
     // }
 
-    // initShader(GL_VERTEX_SHADER,"notashader.txt");
-
     initBuffers();
-    initShaders();
+    initShaderProgram();
     initAttributes();
 
 	while (!isCloseRequested())
