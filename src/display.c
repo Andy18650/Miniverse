@@ -82,7 +82,7 @@ int initDisplay(){
 	windowWidth = mode->width/2;
 	windowHeight = mode->height/2;
 	
-	mainWindow =glfwCreateWindow(windowWidth,windowHeight,"TerraSynth A0.0.1",0,0);
+	mainWindow =glfwCreateWindow(windowWidth,windowHeight,"Miniverse A0.0.1",0,0);
 	if (mainWindow == NULL)
 	{
 		printf("Failed to create GLFW window\n");

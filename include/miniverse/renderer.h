@@ -17,3 +17,9 @@ void initAttributes();
 void prepare();
 
 void render();
+
+void initBlockAttributes();
+
+void initBlockShaderProgram();
+
+void initBlockBuffers();

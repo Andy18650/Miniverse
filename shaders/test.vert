@@ -1,4 +1,4 @@
-#version 330
+#version 330 core
 uniform mat4 MVP;
 in vec3 vCol;
 in vec2 vPos;
