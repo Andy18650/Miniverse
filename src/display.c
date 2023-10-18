@@ -125,7 +125,7 @@ int initDisplay(){
 
 	glfwSetKeyCallback(mainWindow, myKeyCallback);
 
-    glfwSwapInterval(1);
+    glfwSwapInterval(3);
 
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
 	{
