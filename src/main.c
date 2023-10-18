@@ -27,12 +27,11 @@ int main(){
     //     getBlock(x,y,z,0,0,0);
     // }
 
-    // initBuffers();
-    // initShaderProgram();
-    // initAttributes();
-    initBlockBuffers();
-    initBlockShaderProgram();
-    initBlockAttributes();
+    initGLParameters();
+    initBuffers();
+    initShaderProgram();
+    initAttributes();
+
 
 	while (!isCloseRequested())
 	{

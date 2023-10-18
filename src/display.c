@@ -7,6 +7,7 @@
 #include <time.h>
 
 static GLFWwindow* mainWindow;
+static GLFWmonitor* mainMonitor;
 static int framecount;
 static int windowWidth,windowHeight;
 
@@ -56,11 +57,29 @@ static void myErrorCallback(int error, const char* description)
 {
     fprintf(stderr, "Error: %s\n", description);
 }
- 
+
+static int stopTime;
+static int fullScreen = 0;
+
 static void myKeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
     if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
         glfwSetWindowShouldClose(window, GLFW_TRUE);
+	if (key == GLFW_KEY_A && action == GLFW_PRESS)
+        stopTime = 1;
+	if (key == GLFW_KEY_A && action == GLFW_RELEASE)
+        stopTime = 0;
+	if (key == GLFW_KEY_F11 && action == GLFW_PRESS)
+        fullScreen = !fullScreen;
+		if(fullScreen){
+			glfwSetWindowMonitor(mainWindow,mainMonitor,0,0,2560,1440,165);
+		}else{
+			    const GLFWvidmode * mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
+				windowWidth = mode->width/2;
+				windowHeight = mode->height/2;
+			glfwSetWindowMonitor(mainWindow,NULL,windowWidth/2,windowHeight/2,windowWidth,windowHeight,165);
+		}
+	
 }
 
 
@@ -81,6 +100,8 @@ int initDisplay(){
 	
 	windowWidth = mode->width/2;
 	windowHeight = mode->height/2;
+
+	mainMonitor = glfwGetPrimaryMonitor();
 	
 	mainWindow =glfwCreateWindow(windowWidth,windowHeight,"Miniverse A0.0.1",0,0);
 	if (mainWindow == NULL)
@@ -104,7 +125,7 @@ int initDisplay(){
 
 	glfwSetKeyCallback(mainWindow, myKeyCallback);
 
-    glfwSwapInterval(2);
+    glfwSwapInterval(1);
 
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
 	{
@@ -124,7 +145,7 @@ int updateDisplay(){
 	glfwSwapBuffers(mainWindow);
 	if(currentTime!=time(NULL)){
 		currentTime = time(NULL);
-		printf("FPS: %d\n",framecount);
+		// printf("FPS: %d\n",framecount);
 		framecount = 0;
 	}
 	return 0;
@@ -150,5 +171,9 @@ void closeWindow(){
 }
 
 double getTime(){
-	return glfwGetTime();
+	static double timestop;
+	if(!stopTime){
+		timestop = glfwGetTime();
+	}
+	return timestop;
 }
