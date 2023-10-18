@@ -6,8 +6,14 @@
 
 #include "miniverse/display.h"
 #include "miniverse/renderer.h"
+#include "miniverse/camera.h"
 
 static const char* shaderDir = "shaders/";
+
+GLuint VBO, VAO, vertexShader, geometryShader, fragmentShader, shaderProgram;
+GLint mvp_location, block_location;
+
+extern mat4x4 viewMatrix;
 
 static const uint32_t blockVertices[1] =
 {
@@ -49,21 +55,16 @@ void initGLParameters(){
     // checkError("initGlparameters");
 }
 
-GLuint vertex_buffer, vao, vertex_shader, geometry_shader, fragment_shader, program;
-GLint mvp_location, vpos_location, vcol_location, block_location;
-
 void initBuffers(){
-    glGenVertexArrays(1,&vao);
-    glBindVertexArray(vao);
+    glGenVertexArrays(1,&VAO);
+    glBindVertexArray(VAO);
     //create vertex buffer
-	glGenBuffers(1, &vertex_buffer);
-    glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer);
+	glGenBuffers(1, &VBO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBufferData(GL_ARRAY_BUFFER, sizeof(blockVertices), blockVertices, GL_STATIC_DRAW);
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 1, GL_UNSIGNED_INT, GL_FALSE, 1 * sizeof(uint32_t),0);
 }
-
-
 
 GLuint initShader(GLenum shaderType, char* shaderName){
     GLuint shader = glCreateShader(shaderType);
@@ -105,29 +106,29 @@ void initShaderProgram(){
     GLint status;
     char logbuffer[512];
     //create vertex shader
-    vertex_shader = initShader(GL_VERTEX_SHADER,"block.vert");
+    vertexShader = initShader(GL_VERTEX_SHADER,"block.vert");
     //create geometry shader
-    geometry_shader = initShader(GL_GEOMETRY_SHADER,"block.geom");
+    geometryShader = initShader(GL_GEOMETRY_SHADER,"block.geom");
     //create fragment shader
-    fragment_shader = initShader(GL_FRAGMENT_SHADER,"block.frag");
+    fragmentShader = initShader(GL_FRAGMENT_SHADER,"block.frag");
     //create shader program
-    program = glCreateProgram();
-    glAttachShader(program, vertex_shader);
-    glAttachShader(program, geometry_shader);
-    glAttachShader(program, fragment_shader);
+    shaderProgram = glCreateProgram();
+    glAttachShader(shaderProgram, vertexShader);
+    glAttachShader(shaderProgram, geometryShader);
+    glAttachShader(shaderProgram, fragmentShader);
 
-    glBindFragDataLocation(program, 0, "outColor");
+    glBindFragDataLocation(shaderProgram, 0, "outColor");
 
     //link shader program
-    glLinkProgram(program);
+    glLinkProgram(shaderProgram);
 }
 
 void initAttributes(){
-    block_location = glGetAttribLocation(program, "block");
+    block_location = glGetAttribLocation(shaderProgram, "block");
     glEnableVertexAttribArray(block_location);
     glVertexAttribPointer(block_location, 1, GL_UNSIGNED_INT, GL_FALSE,
                           sizeof(blockVertices[0]), (void*) 0);
-    mvp_location = glGetUniformLocation(program,"MVP");
+    mvp_location = glGetUniformLocation(shaderProgram,"MVP");
 }
 
 void prepare(){
@@ -136,21 +137,24 @@ void prepare(){
 }
 
 void render(){
-    mat4x4 m, p, mvp;
+    mat4x4 m, p, mv, mvp;
 
     float ratio = getRatio();
+
+    updateViewMatrix();
 
     mat4x4_identity(m);
     // mat4x4_translate(m,0,0,-(float) getTime()/10.0f-0.25f);
     mat4x4_translate(m,0,0,-1.0f);
-    mat4x4_rotate_Z(m, m, (float) getTime()/2);
-    mat4x4_rotate_X(m,m,(float) getTime()/4);
-    mat4x4_rotate_Y(m,m,(float) getTime());
+    // mat4x4_rotate_Z(m, m, (float) getTime()/2);
+    // mat4x4_rotate_X(m,m,(float) getTime()/4);
+    // mat4x4_rotate_Y(m,m,(float) getTime());
     mat4x4_perspective(p,45,ratio,0.5f,5.0f);
     // mat4x4_ortho(p, -ratio, ratio, -1.2f, 1.f, 1.f, -1.f);
-    mat4x4_mul(mvp, p, m);
+    mat4x4_mul(mv,viewMatrix,m);
+    mat4x4_mul(mvp, p, mv);
 
-    glUseProgram(program);
+    glUseProgram(shaderProgram);
     glUniformMatrix4fv(mvp_location,1,GL_FALSE,(const GLfloat*)mvp);
     glDrawArrays(GL_POINTS,0,1);
 }

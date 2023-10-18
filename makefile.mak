@@ -11,10 +11,10 @@ SDIR =./src
 
 LIBS=-lglfw3dll
 
-_DEPS = miniverse/display.h miniverse/world.h linmath.h glad/glad.h GLFW/glfw3.h miniverse/renderer.h
+_DEPS = miniverse/display.h miniverse/world.h linmath.h glad/glad.h GLFW/glfw3.h miniverse/renderer.h miniverse/camera.h
 DEPS = $(patsubst %,$(IDIR)/%,$(_DEPS))
 
-_OBJ = main.o glad.o display.o world.o renderer.o
+_OBJ = main.o glad.o display.o world.o renderer.o camera.o
 OBJ = $(patsubst %,$(ODIR)/%,$(_OBJ))
 
 main: $(OBJ)
