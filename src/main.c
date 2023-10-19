@@ -32,6 +32,8 @@ int main(){
     initShaderProgram();
     initAttributes();
 
+    initChunks();
+
 
 	while (!isCloseRequested())
 	{

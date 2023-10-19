@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 #include "miniverse/world.h"
+#include "miniverse/chunk.h"
 #include "miniverse/blocks.h"
 
 region regions[256*256*256];

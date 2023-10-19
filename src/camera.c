@@ -14,9 +14,9 @@ void updateViewMatrix(){
     mat4x4_translate(translateMatrix,-position[0],-position[1],-position[2]);
     mat4x4_mul(viewMatrix,viewMatrix,translateMatrix);
     // printf("%f,%f,%f\n",position[0],position[1],position[2]);
-    position[1]+=0.01;
-    yaw += 0.005;
-    pitch+= 0.01;
+    // position[1]+=0.01;
+    // yaw += 0.005;
+    // pitch+= 0.01;
 }
 
 mat4x4* getViewMatrix(){

@@ -7,8 +7,11 @@
 #include "miniverse/display.h"
 #include "miniverse/renderer.h"
 #include "miniverse/camera.h"
+#include "miniverse/chunk.h"
 
 static const char* shaderDir = "shaders/";
+
+static const int renderDistance = 4;
 
 GLuint VBO, VAO, vertexShader, geometryShader, fragmentShader, shaderProgram;
 GLint mvp_location, block_location;
@@ -19,6 +22,8 @@ static const uint32_t blockVertices[1] =
 {
 0
 };
+
+static renderChunk *visibleChunks;
 
 void checkError(char * stage){
     printf("during stage: %s: ",stage);
@@ -53,6 +58,19 @@ void initGLParameters(){
     glEnable(GL_CULL_FACE);
     glFrontFace(GL_CCW);
     // checkError("initGlparameters");
+}
+
+void initChunks(){
+    visibleChunks = malloc(renderDistance*renderDistance*renderDistance*sizeof(renderChunk));
+    chunk testChunk;
+    testChunk.blockData = malloc(10000);
+    printf("blockData: 0x%x\n",testChunk.blockData);
+    uint16_t *blockDataPtr = testChunk.blockData;
+    printf("blockDataptr: 0x%x\n",blockDataPtr);
+    blockDataPtr+=10;
+    printf("modifying blockDataPtr...\n");
+    printf("blockDataptr: 0x%x\n",blockDataPtr);
+    printf("blockData: 0x%x\n",testChunk.blockData);
 }
 
 void initBuffers(){
@@ -136,6 +154,28 @@ void prepare(){
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
+/* pseudocode for world render
+
+void renderTheWorld(){
+    mat4x4 m;
+    mat4x4 v = camera.viewMatrix;
+    mat4x4 p;
+    mat4x4_perspective(p,45,ratio,0.5f,5.0f);
+
+    mat4x4 mvp,mv;
+
+    glUseShaderProgram(chunkShaderProgram)
+    for(chunk chunkToRender in loadedchunks){
+        mat4x4_translate(m,-chunkBaseLocation);
+        mat4x4_mul(mv,v,m);
+        mat4x4_mul(mvp, p, mv);
+        glUniformMatrix4fv(mvp_location,1,GL_FALSE,(const GLfloat*)mvp);
+        glDrawArrays(GL_POINTS,0,chunk.visibleBlockNumber);
+    }
+}
+
+*/
+
 void render(){
     mat4x4 m, p, mv, mvp;
 
@@ -146,9 +186,9 @@ void render(){
     mat4x4_identity(m);
     // mat4x4_translate(m,0,0,-(float) getTime()/10.0f-0.25f);
     mat4x4_translate(m,0,0,-1.0f);
-    // mat4x4_rotate_Z(m, m, (float) getTime()/2);
-    // mat4x4_rotate_X(m,m,(float) getTime()/4);
-    // mat4x4_rotate_Y(m,m,(float) getTime());
+    mat4x4_rotate_Z(m, m, (float) getTime()/2);
+    mat4x4_rotate_X(m,m,(float) getTime()/4);
+    mat4x4_rotate_Y(m,m,(float) getTime());
     mat4x4_perspective(p,45,ratio,0.5f,5.0f);
     // mat4x4_ortho(p, -ratio, ratio, -1.2f, 1.f, 1.f, -1.f);
     mat4x4_mul(mv,viewMatrix,m);

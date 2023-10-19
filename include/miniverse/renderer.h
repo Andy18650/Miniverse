@@ -6,6 +6,8 @@ void initGLParameters();
 
 void initBuffers();
 
+void initChunks();
+
 void initShaderProgram();
 
 void initAttributes();
