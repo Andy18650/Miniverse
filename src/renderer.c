@@ -18,10 +18,9 @@ GLint mvp_location, block_location;
 
 extern mat4x4 viewMatrix;
 
-static const uint32_t blockVertices[1] =
-{
-0
-};
+static uint32_t blockVertices[256*256*256];
+
+extern int blockCount;
 
 static renderChunk *visibleChunks;
 
@@ -57,6 +56,7 @@ void initGLParameters(){
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_CULL_FACE);
     glFrontFace(GL_CCW);
+    printf("blockCount:%d\n",blockCount);
     // checkError("initGlparameters");
 }
 
@@ -64,13 +64,17 @@ void initChunks(){
     visibleChunks = malloc(renderDistance*renderDistance*renderDistance*sizeof(renderChunk));
     chunk testChunk;
     testChunk.blockData = malloc(10000);
-    printf("blockData: 0x%x\n",testChunk.blockData);
+    // printf("blockData: 0x%x\n",testChunk.blockData);
     uint16_t *blockDataPtr = testChunk.blockData;
-    printf("blockDataptr: 0x%x\n",blockDataPtr);
-    blockDataPtr+=10;
-    printf("modifying blockDataPtr...\n");
-    printf("blockDataptr: 0x%x\n",blockDataPtr);
-    printf("blockData: 0x%x\n",testChunk.blockData);
+    // printf("blockDataptr: 0x%x\n",blockDataPtr);
+    // blockDataPtr+=10;
+    // printf("modifying blockDataPtr...\n");
+    // printf("blockDataptr: 0x%x\n",blockDataPtr);
+    // printf("blockData: 0x%x\n",testChunk.blockData);
+
+    for(uint32_t i = 0;i < 256*256*256;i++){
+        blockVertices[i] = i;
+    }
 }
 
 void initBuffers(){
@@ -81,7 +85,14 @@ void initBuffers(){
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBufferData(GL_ARRAY_BUFFER, sizeof(blockVertices), blockVertices, GL_STATIC_DRAW);
     glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 1, GL_UNSIGNED_INT, GL_FALSE, 1 * sizeof(uint32_t),0);
+    glVertexAttribIPointer(0, 1, GL_UNSIGNED_INT, 0, (void *)0);
+
+    uint32_t returnVertices[10];
+    glGetBufferSubData(GL_ARRAY_BUFFER,0,sizeof(returnVertices),returnVertices);
+    // for (int i = 0;i<10;i++){
+    //     printf("%d ",returnVertices[i]);
+    // }
+    // printf("\n");
 }
 
 GLuint initShader(GLenum shaderType, char* shaderName){
@@ -114,15 +125,17 @@ GLuint initShader(GLenum shaderType, char* shaderName){
     }
     fclose(shaderFile);
     // printf("shader number is: %d\n",shader);
+    GLint status;
+    char logbuffer[512];
 
     glShaderSource(shader, 1, (const char * const*)&shaderText,NULL);
     glCompileShader(shader);
+    glGetShaderInfoLog(shader, 512, NULL, logbuffer);
+    // printf("log:%s\n",logbuffer);
     return shader;
 }
 
 void initShaderProgram(){
-    GLint status;
-    char logbuffer[512];
     //create vertex shader
     vertexShader = initShader(GL_VERTEX_SHADER,"block.vert");
     //create geometry shader
@@ -144,8 +157,9 @@ void initShaderProgram(){
 void initAttributes(){
     block_location = glGetAttribLocation(shaderProgram, "block");
     glEnableVertexAttribArray(block_location);
-    glVertexAttribPointer(block_location, 1, GL_UNSIGNED_INT, GL_FALSE,
-                          sizeof(blockVertices[0]), (void*) 0);
+    // printf("block location:%d\n",block_location);
+    // glVertexAttribPointer(block_location, 1, GL_UNSIGNED_INT, GL_FALSE,
+    //                       sizeof(blockVertices[0]), (void*) 0);
     mvp_location = glGetUniformLocation(shaderProgram,"MVP");
 }
 
@@ -185,16 +199,16 @@ void render(){
 
     mat4x4_identity(m);
     // mat4x4_translate(m,0,0,-(float) getTime()/10.0f-0.25f);
-    mat4x4_translate(m,0,0,-1.0f);
+    mat4x4_translate(m,0,0,-50.0f);
     mat4x4_rotate_Z(m, m, (float) getTime()/2);
     mat4x4_rotate_X(m,m,(float) getTime()/4);
     mat4x4_rotate_Y(m,m,(float) getTime());
-    mat4x4_perspective(p,45,ratio,0.5f,5.0f);
+    mat4x4_perspective(p,45,ratio,0.5f,500.0f);
     // mat4x4_ortho(p, -ratio, ratio, -1.2f, 1.f, 1.f, -1.f);
     mat4x4_mul(mv,viewMatrix,m);
     mat4x4_mul(mvp, p, mv);
 
     glUseProgram(shaderProgram);
     glUniformMatrix4fv(mvp_location,1,GL_FALSE,(const GLfloat*)mvp);
-    glDrawArrays(GL_POINTS,0,1);
+    glDrawArrays(GL_POINTS,0,blockCount);
 }

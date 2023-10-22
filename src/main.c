@@ -26,13 +26,13 @@ int main(){
     //     uint16_t z = rand();
     //     getBlock(x,y,z,0,0,0);
     // }
+    initChunks();
 
     initGLParameters();
     initBuffers();
     initShaderProgram();
     initAttributes();
 
-    initChunks();
 
 
 	while (!isCloseRequested())

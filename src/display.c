@@ -8,8 +8,13 @@
 
 static GLFWwindow* mainWindow;
 static GLFWmonitor* mainMonitor;
-static int framecount;
+static int framecount,lastFrameCount;
 static int windowWidth,windowHeight;
+static double startTime;
+static int seconds = 0;
+
+int blockCount = 8000000;
+
 
 void myWindowPosCallback(GLFWwindow* window, int xpos, int ypos){
 	// printf("Window moved! New position: %d,%d\n",xpos,ypos);
@@ -125,7 +130,7 @@ int initDisplay(){
 
 	glfwSetKeyCallback(mainWindow, myKeyCallback);
 
-    glfwSwapInterval(3);
+    glfwSwapInterval(0);
 
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
 	{
@@ -135,6 +140,7 @@ int initDisplay(){
 
 	glfwSetWindowPos(mainWindow,windowWidth/2,windowHeight/2);
 	framecount = 0;
+	startTime = glfwGetTime();
     return 0;
 }
 
@@ -145,13 +151,21 @@ int updateDisplay(){
 	glfwSwapBuffers(mainWindow);
 	if(currentTime!=time(NULL)){
 		currentTime = time(NULL);
-		// printf("FPS: %d\n",framecount);
-		framecount = 0;
+		printf("FPS: %d\n",framecount-lastFrameCount);
+		seconds+=1;
+		if(seconds==3){
+			printf("framecount:%d\n",framecount);
+			framecount = 0;
+		}
+		lastFrameCount = framecount;
 	}
 	return 0;
 }
 
 int closeDisplay(){
+	double averagefps=(double)lastFrameCount/(seconds-3);
+	printf("average framerate:%f\n",averagefps);
+	printf("average blocks drawn per second is:%f\n",averagefps*blockCount);
 	glfwTerminate();
 	return 0;
 }
@@ -175,5 +189,5 @@ double getTime(){
 	if(!stopTime){
 		timestop = glfwGetTime();
 	}
-	return timestop;
+	return timestop-startTime;
 }

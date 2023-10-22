@@ -2,6 +2,7 @@
 #include <stdio.h>
 
 #include "miniverse/chunk.h"
+#include "miniverse/blocks.h"
 
 int createRenderChunk(renderChunk *thisRenderChunk, chunk *thisChunk){
     if(thisChunk->status == 0){
@@ -16,11 +17,13 @@ int createRenderChunk(renderChunk *thisRenderChunk, chunk *thisChunk){
     do{
         do{
             do{
-                x++;
+                x+=4;
+                if (blockData[((uint32_t)x)|((uint32_t)z << 8)|((uint32_t)y << 16)] == BLOCK_RESERVED)
+                    continue;
                 }while(x>0);
-            z++;
+            z+=4;
         }while(z>0);
-        y++;
+        y+=4;
     }while(y>0);
 
 }
