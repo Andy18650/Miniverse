@@ -18,7 +18,7 @@ typedef struct
 typedef struct renderChunk{
     GLuint VAO;
     GLuint VBO;
-    uint32_t offsetX, offsetY,offsetZ;
+    int16_t offsetX, offsetY,offsetZ;
     uint32_t visibleBlockNumber;
     struct renderChunk* nextRenderChunk;
 }renderChunk;

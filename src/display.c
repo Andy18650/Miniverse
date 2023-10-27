@@ -13,9 +13,6 @@ static int windowWidth,windowHeight;
 static double startTime;
 static int seconds = 0;
 
-int blockCount = 8000000;
-
-
 void myWindowPosCallback(GLFWwindow* window, int xpos, int ypos){
 	// printf("Window moved! New position: %d,%d\n",xpos,ypos);
 }
@@ -153,7 +150,7 @@ int updateDisplay(){
 		currentTime = time(NULL);
 		printf("FPS: %d\n",framecount-lastFrameCount);
 		seconds+=1;
-		if(seconds==3){
+		if(seconds==3){					//discard the first three seconds because fps is unreliable
 			printf("framecount:%d\n",framecount);
 			framecount = 0;
 		}
@@ -163,9 +160,8 @@ int updateDisplay(){
 }
 
 int closeDisplay(){
-	double averagefps=(double)lastFrameCount/(seconds-3);
+	double averagefps=(double)lastFrameCount/(seconds-3);//use lastframecount to make sure counting whole seconds
 	printf("average framerate:%f\n",averagefps);
-	printf("average blocks drawn per second is:%f\n",averagefps*blockCount);
 	glfwTerminate();
 	return 0;
 }
