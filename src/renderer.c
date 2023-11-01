@@ -220,9 +220,9 @@ void render(){
     // mat4x4_identity(m);
     // mat4x4_translate(m,0,0,-(float) getTime()/10.0f-0.25f);
     mat4x4_translate(m,0,0,-5.0f);
-    mat4x4_rotate_Z(m, m, (float) getTime()/2);
-    mat4x4_rotate_X(m,m,(float) getTime()/4);
-    mat4x4_rotate_Y(m,m,(float) getTime());
+    // mat4x4_rotate_Z(m, m, (float) getTime()/2);
+    // mat4x4_rotate_X(m,m,(float) getTime()/4);
+    // mat4x4_rotate_Y(m,m,(float) getTime());
     mat4x4_perspective(p,45,ratio,0.5f,500.0f);
     // mat4x4_ortho(p, -ratio, ratio, -1.2f, 1.f, 1.f, -1.f);
     mat4x4_mul(mv,viewMatrix,m);

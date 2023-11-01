@@ -13,6 +13,11 @@ static int windowWidth,windowHeight;
 static double startTime;
 static int seconds = 0;
 
+double deltaT;
+
+controls keyState;
+
+
 void myWindowPosCallback(GLFWwindow* window, int xpos, int ypos){
 	// printf("Window moved! New position: %d,%d\n",xpos,ypos);
 }
@@ -55,6 +60,16 @@ void myWindowContentScaleCallback(GLFWwindow* window, float xscale, float yscale
 	printf("Window scale changed! New scale: %f,%f\n",xscale,yscale);
 }
 
+static void myCursorPositionCallback(GLFWwindow* window, double xpos, double ypos){
+	static double lastx,lasty;
+	// printf("x:%f,y:%f\n",xpos-lastx,ypos-lasty);
+	lastx = xpos;
+	lasty = ypos;
+	keyState.mouseX = xpos;
+	keyState.mouseY = ypos;
+}
+
+
 static void myErrorCallback(int error, const char* description)
 {
     fprintf(stderr, "Error: %s\n", description);
@@ -67,10 +82,34 @@ static void myKeyCallback(GLFWwindow* window, int key, int scancode, int action,
 {
     if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
         glfwSetWindowShouldClose(window, GLFW_TRUE);
-	if (key == GLFW_KEY_A && action == GLFW_PRESS)
+	if (key == GLFW_KEY_Q && action == GLFW_PRESS)
         stopTime = 1;
-	if (key == GLFW_KEY_A && action == GLFW_RELEASE)
+	if (key == GLFW_KEY_Q && action == GLFW_RELEASE)
         stopTime = 0;
+	if (key == GLFW_KEY_W && action == GLFW_PRESS)
+        keyState.wState = 1;
+	if (key == GLFW_KEY_W && action == GLFW_RELEASE)
+		keyState.wState = 0;
+	if (key == GLFW_KEY_A && action == GLFW_PRESS)
+        keyState.aState = 1;
+	if (key == GLFW_KEY_A && action == GLFW_RELEASE)
+		keyState.aState = 0;
+	if (key == GLFW_KEY_S && action == GLFW_PRESS)
+        keyState.sState = 1;
+	if (key == GLFW_KEY_S && action == GLFW_RELEASE)
+		keyState.sState = 0;	
+	if (key == GLFW_KEY_D && action == GLFW_PRESS)
+        keyState.dState = 1;
+	if (key == GLFW_KEY_D && action == GLFW_RELEASE)
+		keyState.dState = 0;
+	if (key == GLFW_KEY_LEFT_SHIFT && action == GLFW_PRESS)
+        keyState.lShiftState = 1;
+	if (key == GLFW_KEY_LEFT_SHIFT && action == GLFW_RELEASE)
+		keyState.lShiftState = 0;
+	if (key == GLFW_KEY_SPACE && action == GLFW_PRESS)
+        keyState.spaceState = 1;
+	if (key == GLFW_KEY_SPACE && action == GLFW_RELEASE)
+		keyState.spaceState = 0;
 	if (key == GLFW_KEY_F11 && action == GLFW_PRESS)
         fullScreen = !fullScreen;
 		if(fullScreen){
@@ -125,9 +164,13 @@ int initDisplay(){
 	glfwSetFramebufferSizeCallback(mainWindow,myFramebufferSizeCallback);
 	glfwSetWindowContentScaleCallback(mainWindow,myWindowContentScaleCallback);
 
-	glfwSetKeyCallback(mainWindow, myKeyCallback);
+	glfwSetInputMode(mainWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	glfwSetCursorPos(mainWindow, 0, 0);
 
-    glfwSwapInterval(0);
+	glfwSetKeyCallback(mainWindow, myKeyCallback);
+	glfwSetCursorPosCallback(mainWindow, myCursorPositionCallback);
+
+    glfwSwapInterval(1);
 
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
 	{
@@ -143,9 +186,12 @@ int initDisplay(){
 
 int updateDisplay(){
 	static time_t currentTime=0;
+	static double lastTime=0;
 	framecount+=1;
 	glfwPollEvents();
 	glfwSwapBuffers(mainWindow);
+	deltaT =glfwGetTime()-lastTime;
+	lastTime = glfwGetTime();
 	if(currentTime!=time(NULL)){
 		currentTime = time(NULL);
 		printf("FPS: %d\n",framecount-lastFrameCount);
