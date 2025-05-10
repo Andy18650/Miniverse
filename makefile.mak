@@ -3,7 +3,7 @@ SHELL=powershell.exe
 .DELETE_ON_ERROR:
 IDIR =./include
 CC=gcc
-CFLAGS=-I$(IDIR) -L$(LDIR)
+CFLAGS=-I$(IDIR) -L$(LDIR) -g
 
 ODIR=obj
 LDIR =./lib
@@ -30,3 +30,4 @@ obj/%.o: $(SDIR)/%.c $(DEPS)
 
 clean:
 	rm $(ODIR)/*.o
+	rm main.exe
